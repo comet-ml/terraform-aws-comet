@@ -72,7 +72,7 @@ variable "rds_iam_db_auth" {
 }
 
 variable "rds_backup_retention_period" {
-  description = "Days specified for RDS snapshotretention period"
+  description = "Days specified for RDS snapshot retention period"
   type        = number
 }
 
