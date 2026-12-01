@@ -393,3 +393,20 @@ variable "environment_tag" {
   type = string
   default = ""
 }
+
+variable "eks_enable_network_policy" {
+  description = "Enables Kubernetes NetworkPolicy enforcement in the VPC CNI managed addon (sets enableNetworkPolicy=true, which runs the aws-eks-nodeagent). Without it, NetworkPolicy objects are created but not enforced. Turning it on makes every existing NetworkPolicy on the cluster start enforcing. Defaults to false so existing clusters see no change."
+  type        = bool
+  default     = false
+}
+
+variable "eks_core_addon_versions" {
+  description = "Optional addon_version pins for the core EKS managed addons, keyed by addon name (coredns, vpc-cni, kube-proxy, aws-ebs-csi-driver). An addon left out uses the most recent version for the cluster's Kubernetes version, so an apply can upgrade it. Pin to the live versions to keep an apply from changing them."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for name in keys(var.eks_core_addon_versions) : contains(["coredns", "vpc-cni", "kube-proxy", "aws-ebs-csi-driver"], name)])
+    error_message = "eks_core_addon_versions keys must be one of: coredns, vpc-cni, kube-proxy, aws-ebs-csi-driver."
+  }
+}
