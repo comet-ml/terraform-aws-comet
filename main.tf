@@ -89,6 +89,8 @@ module "comet_eks" {
   eks_external_dns_r53_zones                   = var.eks_external_dns_r53_zones
   eks_enable_metrics_server                    = var.eks_enable_metrics_server
   eks_metrics_server_addon_version             = var.eks_metrics_server_addon_version
+  eks_enable_network_policy                    = var.eks_enable_network_policy
+  eks_core_addon_versions                      = var.eks_core_addon_versions
   eks_enable_cluster_autoscaler                = var.eks_enable_cluster_autoscaler
 
   s3_enabled              = var.enable_s3

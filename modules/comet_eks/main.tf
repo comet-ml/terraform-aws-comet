@@ -305,6 +305,11 @@ module "irsa-ebs-csi" {
   oidc_fully_qualified_subjects = ["system:serviceaccount:kube-system:ebs-csi-controller-sa"]
 }
 
+locals {
+  # Unpinned, eks-blueprints-addons resolves the most recent addon version, so any apply can upgrade it.
+  core_addon_pins = { for name, version in var.eks_core_addon_versions : name => { addon_version = version } }
+}
+
 module "eks_blueprints_addons" {
   source  = "aws-ia/eks-blueprints-addons/aws"
   version = "1.9.1"
@@ -316,10 +321,19 @@ module "eks_blueprints_addons" {
 
   eks_addons = merge(
     {
-      coredns            = {}
-      vpc-cni            = {}
-      kube-proxy         = {}
-      aws-ebs-csi-driver = { service_account_role_arn = module.irsa-ebs-csi.iam_role_arn }
+      coredns = lookup(local.core_addon_pins, "coredns", {})
+      # NetworkPolicy objects are ignored until enableNetworkPolicy runs the aws-eks-nodeagent.
+      vpc-cni = merge(
+        lookup(local.core_addon_pins, "vpc-cni", {}),
+        var.eks_enable_network_policy ? {
+          configuration_values = jsonencode({ enableNetworkPolicy = "true" })
+        } : {}
+      )
+      kube-proxy = lookup(local.core_addon_pins, "kube-proxy", {})
+      aws-ebs-csi-driver = merge(
+        lookup(local.core_addon_pins, "aws-ebs-csi-driver", {}),
+        { service_account_role_arn = module.irsa-ebs-csi.iam_role_arn }
+      )
     },
     # metrics-server is required for HPA and `kubectl top`. It runs in
     # kube-system and listens on port 10251; node SG rule above lets the
